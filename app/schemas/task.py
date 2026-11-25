@@ -82,6 +82,7 @@ class TaskFilterParams(BaseSchema):
     status: list[TaskStatus] | None = None
     priority: list[TaskPriority] | None = None
     assignee_id: PositiveInt | None = None
+    search: str | None = Field(default=None, min_length=1, max_length=TITLE_MAX_LENGTH)
 
 
 class TaskResponse(BaseResponseSchema):

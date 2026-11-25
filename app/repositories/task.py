@@ -36,6 +36,17 @@ class TaskRepository:
             conditions.append(Task.priority.in_(filters.priority))
         if filters.assignee_id is not None:
             conditions.append(Task.assignee_id == filters.assignee_id)
+        if filters.search is not None:
+            escaped_search = (
+                filters.search.replace("!", "!!").replace("%", "!%").replace("_", "!_")
+            )
+            search_term = f"%{escaped_search}%"
+            conditions.append(
+                or_(
+                    Task.title.ilike(search_term, escape="!"),
+                    Task.description.ilike(search_term, escape="!"),
+                )
+            )
 
         count_stmt = select(func.count(Task.id)).where(*conditions)
         total = (await self.session.execute(count_stmt)).scalar_one()

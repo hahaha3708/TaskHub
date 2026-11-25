@@ -3,7 +3,11 @@ from functools import lru_cache
 from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
-from app.core.constants import JWT_ALGORITHM, JWT_ALGORITHMS
+from app.core.constants import (
+    JWT_ALGORITHM,
+    JWT_ALGORITHMS,
+    TASK_CACHE_TTL_SECONDS,
+)
 
 
 class Settings(BaseSettings):
@@ -19,6 +23,8 @@ class Settings(BaseSettings):
 
     database_url: str = "mysql+aiomysql://root@127.0.0.1:3306/taskhub"
     db_echo: bool = False
+    redis_url: str = "redis://127.0.0.1:6379/0"
+    task_cache_ttl_seconds: int = Field(default=TASK_CACHE_TTL_SECONDS, ge=1)
 
     # --- Authentication & Authorization
     # SECRET_KEY phải không được để trống: validate ở đây để fail-fast khi env rỗng.

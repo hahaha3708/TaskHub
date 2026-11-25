@@ -40,3 +40,7 @@ Required fields such as `title`, `status`, and `priority` reject JSON `null` on 
 - Workspace changes are restricted to the owner; task reads and writes require membership, with writes limited to owners and editors.
 - Access and refresh JWTs use distinct token types. Refresh tokens rotate atomically and are revoked after password changes.
 - Interactive API docs: http://127.0.0.1:8000/docs
+
+## Day 7 task search, filtering, pagination, and cache
+
+The project task list supports repeated `status` and `priority` filters, `assignee_id`, pagination with `page` and `limit`, and case-insensitive search with `q` across task titles and descriptions. Filtered pages are cached in Redis using `REDIS_URL` and `TASK_CACHE_TTL_SECONDS`; task and label changes invalidate the affected project's cached pages. If Redis is unavailable, requests continue against the database without caching.

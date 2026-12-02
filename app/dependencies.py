@@ -1,7 +1,8 @@
 from dataclasses import dataclass
 from typing import Annotated
 
-from fastapi import Depends, Header, Path, Request
+from fastapi import Depends, Path, Request
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy import and_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
@@ -33,6 +34,7 @@ from app.schemas.base import PaginationParams
 from app.services.auth import AuthService
 from app.services.comment import CommentService
 from app.services.label import LabelService
+from app.services.notification import NotificationService
 from app.services.project import ProjectService
 from app.services.task import TaskService
 from app.services.user import UserService
@@ -46,6 +48,7 @@ ProjectId = Annotated[int, Path(gt=0, description="Project ID")]
 TaskId = Annotated[int, Path(gt=0, description="Task ID")]
 LabelId = Annotated[int, Path(gt=0, description="Label ID")]
 CommentId = Annotated[int, Path(gt=0, description="Comment ID")]
+NotificationId = Annotated[int, Path(gt=0, description="Notification ID")]
 UserId = Annotated[int, Path(gt=0, description="User ID")]
 
 # --- Pagination dependency ---------------------------------------------
@@ -62,23 +65,23 @@ TaskListCacheDep = Annotated[TaskListCache, Depends(get_task_list_cache)]
 
 # --- Auth dependencies -------------------------------------------------
 
-
-def _extract_bearer_token(authorization: str | None) -> str:
-    if not authorization or not authorization.lower().startswith("bearer "):
-        raise InvalidTokenException()
-    return authorization.split(" ", 1)[1]
+bearer_auth = HTTPBearer(auto_error=False)
 
 
 async def get_current_user(
     session: DbSession,
-    authorization: Annotated[str | None, Header()] = None,
+    credentials: Annotated[
+        HTTPAuthorizationCredentials | None,
+        Depends(bearer_auth),
+    ],
 ) -> User:
     """Decode access token → lấy user → kiểm tra active.
 
     Toàn bộ logic ở một chỗ, KHÔNG copy-paste ở nhiều nơi.
     """
-    token = _extract_bearer_token(authorization)
-    claims = decode_token(token, TokenType.ACCESS)
+    if credentials is None or credentials.scheme.lower() != "bearer":
+        raise InvalidTokenException()
+    claims = decode_token(credentials.credentials, TokenType.ACCESS)
     user = await session.get(User, claims["user_id"])
     if user is None:
         raise InvalidTokenException()
@@ -450,3 +453,12 @@ def get_workspace_service(session: DbSession) -> WorkspaceService:
 
 
 WorkspaceServiceDep = Annotated[WorkspaceService, Depends(get_workspace_service)]
+
+
+def get_notification_service(session: DbSession) -> NotificationService:
+    return NotificationService(session)
+
+
+NotificationServiceDep = Annotated[
+    NotificationService, Depends(get_notification_service)
+]

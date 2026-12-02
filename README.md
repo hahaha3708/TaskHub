@@ -48,6 +48,7 @@ To stop the services, run `docker compose down`. Add `-v` only when you intend t
 Required fields such as `title`, `status`, and `priority` reject JSON `null` on PATCH. `description` and `due_date` may be cleared with `null`.
 
 ## Day 3 authentication and authorization
+## Day 4 is in this branch
 
 - `POST /api/v1/auth/register`, `/login`, `/refresh`, `/logout`, `/change-password`
 - `GET/PATCH /api/v1/users/me`; user administration is restricted to active admins.
@@ -68,3 +69,9 @@ When a task is assigned or reassigned, FastAPI schedules creation of an in-app n
 - Swagger UI is available at `/docs`; OpenAPI JSON is available at `/api/v1/openapi.json`.
 
 The Docker setup runs the API, MySQL 8.4, and Redis 7. Alembic migrations run when the API container starts.
+## Day 6 label and comment management
+
+- Labels are scoped to a project. Their names must be unique within that project; the same name can be used in a different project.
+- Labels can be listed, created, updated, deleted, and attached to or detached from tasks in their project.
+- Comments can be listed with pagination and created on tasks. Authors can edit or delete their comments; workspace owners and system admins can moderate comments.
+- Label and comment operations use the workspace role checks and centralized conflict/error responses.

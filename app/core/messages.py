@@ -41,6 +41,7 @@ DUE_DATE_IN_PAST = "due_date cannot be in the past"
 
 # --- Label
 LABEL_NOT_FOUND = "label not found"
+LABEL_ALREADY_EXISTS = "label name already exists in this project"
 LABEL_NOT_IN_PROJECT = "label does not belong to this project"
 LABEL_ALREADY_ATTACHED = "label is already attached to this task"
 LABEL_NOT_ATTACHED = "label is not attached to this task"

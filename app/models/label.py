@@ -1,6 +1,6 @@
 from typing import TYPE_CHECKING
 
-from sqlalchemy import ForeignKey, String
+from sqlalchemy import ForeignKey, Index, String
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.base import Base
@@ -13,6 +13,14 @@ if TYPE_CHECKING:
 
 class Label(Base):
     __tablename__ = "labels"
+    __table_args__ = (
+        Index(
+            "uq_labels_project_id_name",
+            "project_id",
+            "name",
+            unique=True,
+        ),
+    )
 
     id: Mapped[int] = mapped_column(primary_key=True)
     project_id: Mapped[int] = mapped_column(

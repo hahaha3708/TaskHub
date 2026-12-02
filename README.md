@@ -41,3 +41,10 @@ Required fields such as `title`, `status`, and `priority` reject JSON `null` on 
 - Workspace changes are restricted to the owner; task reads and writes require membership, with writes limited to owners and editors.
 - Access and refresh JWTs use distinct token types. Refresh tokens rotate atomically and are revoked after password changes.
 - Interactive API docs: http://127.0.0.1:8000/docs
+
+## Day 6 label and comment management
+
+- Labels are scoped to a project. Their names must be unique within that project; the same name can be used in a different project.
+- Labels can be listed, created, updated, deleted, and attached to or detached from tasks in their project.
+- Comments can be listed with pagination and created on tasks. Authors can edit or delete their comments; workspace owners and system admins can moderate comments.
+- Label and comment operations use the workspace role checks and centralized conflict/error responses.

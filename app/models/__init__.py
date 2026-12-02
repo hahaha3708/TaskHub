@@ -1,6 +1,7 @@
 from app.models.associations import task_labels
 from app.models.comment import Comment
 from app.models.enums import (
+    NotificationType,
     ProjectStatus,
     TaskPriority,
     TaskStatus,
@@ -9,6 +10,7 @@ from app.models.enums import (
     WorkspaceRole,
 )
 from app.models.label import Label
+from app.models.notification import Notification
 from app.models.project import Project
 from app.models.refresh_token import RefreshToken
 from app.models.task import Task
@@ -18,6 +20,8 @@ from app.models.workspace import Workspace, WorkspaceMember
 __all__ = [
     "Comment",
     "Label",
+    "Notification",
+    "NotificationType",
     "Project",
     "ProjectStatus",
     "RefreshToken",

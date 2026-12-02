@@ -2,6 +2,7 @@ from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
+from redis.asyncio import Redis
 
 from app.api.v1.router import api_router
 from app.core.config import settings
@@ -15,10 +16,15 @@ logger = get_logger()
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     configure_logging()
+    redis_client = Redis.from_url(settings.redis_url, decode_responses=True)
+    app.state.redis = redis_client
     logger.info("Starting %s v%s", settings.app_name, settings.app_version)
-    yield
-    await engine.dispose()
-    logger.info("Shutting down %s", settings.app_name)
+    try:
+        yield
+    finally:
+        await redis_client.aclose()
+        await engine.dispose()
+        logger.info("Shutting down %s", settings.app_name)
 
 
 app = FastAPI(

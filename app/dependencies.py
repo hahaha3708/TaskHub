@@ -1,12 +1,13 @@
 from dataclasses import dataclass
 from typing import Annotated
 
-from fastapi import Depends, Header, Path
+from fastapi import Depends, Header, Path, Request
 from sqlalchemy import and_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from app.core import messages
+from app.core.cache import TaskListCache
 from app.core.constants import WORKSPACE_WRITE_ROLES
 from app.core.exceptions import (
     ConflictException,
@@ -49,6 +50,14 @@ UserId = Annotated[int, Path(gt=0, description="User ID")]
 
 # --- Pagination dependency ---------------------------------------------
 PaginationDep = Annotated[PaginationParams, Depends()]
+
+
+def get_task_list_cache(request: Request) -> TaskListCache:
+    redis_client = getattr(request.app.state, "redis", None)
+    return TaskListCache(redis_client)
+
+
+TaskListCacheDep = Annotated[TaskListCache, Depends(get_task_list_cache)]
 
 
 # --- Auth dependencies -------------------------------------------------
@@ -382,8 +391,8 @@ def get_task_repository(session: DbSession) -> TaskRepository:
     return TaskRepository(session)
 
 
-def get_task_service(session: DbSession) -> TaskService:
-    return TaskService(session=session)
+def get_task_service(session: DbSession, cache: TaskListCacheDep) -> TaskService:
+    return TaskService(session=session, cache=cache)
 
 
 TaskServiceDep = Annotated[TaskService, Depends(get_task_service)]
@@ -404,8 +413,8 @@ def get_label_repository(session: DbSession) -> LabelRepository:
     return LabelRepository(session)
 
 
-def get_label_service(session: DbSession) -> LabelService:
-    return LabelService(session=session)
+def get_label_service(session: DbSession, cache: TaskListCacheDep) -> LabelService:
+    return LabelService(session=session, cache=cache)
 
 
 LabelServiceDep = Annotated[LabelService, Depends(get_label_service)]

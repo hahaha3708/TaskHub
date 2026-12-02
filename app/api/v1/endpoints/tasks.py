@@ -2,6 +2,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, Query, status
 
+from app.core.constants import TITLE_MAX_LENGTH
 from app.dependencies import (
     CurrentUser,
     LabelId,
@@ -56,12 +57,16 @@ async def list_project_tasks(
         list[TaskPriority] | None, Query(alias="priority")
     ] = None,
     assignee_id: Annotated[int | None, Query(gt=0)] = None,
+    search: Annotated[
+        str | None, Query(alias="q", min_length=1, max_length=TITLE_MAX_LENGTH)
+    ] = None,
 ) -> PaginatedResponse[TaskResponse]:
     project_ctx.check_can_read()
     filters = TaskFilterParams(
         status=status_filter,
         priority=priority_filter,
         assignee_id=assignee_id,
+        search=search,
     )
     return await service.list_project_tasks(project_ctx.project.id, filters, pagination)
 

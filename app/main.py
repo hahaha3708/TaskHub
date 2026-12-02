@@ -30,12 +30,56 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
 app = FastAPI(
     title=settings.app_name,
     version=settings.app_version,
-    description="Task management API for the FastAPI learning module.",
+    description=(
+        "TaskHub API for workspaces, projects, tasks, labels, comments, "
+        "and assignment notifications. Use the Authorize button to provide "
+        "a Bearer access token for protected endpoints."
+    ),
+    openapi_url="/api/v1/openapi.json",
+    openapi_tags=[
+        {"name": "System", "description": "Health and service status."},
+        {
+            "name": "Auth",
+            "description": "Registration, login, token rotation, and logout.",
+        },
+        {"name": "Users", "description": "User profiles and administrator operations."},
+        {
+            "name": "Workspaces",
+            "description": "Workspace membership and access control.",
+        },
+        {"name": "Projects", "description": "Projects within a workspace."},
+        {"name": "Tasks", "description": "Tasks, filtering, assignment, and labels."},
+        {"name": "Labels", "description": "Project-scoped task labels."},
+        {"name": "Comments", "description": "Comments on tasks."},
+        {
+            "name": "Notifications",
+            "description": "Task assignment notifications for the current user.",
+        },
+    ],
+    swagger_ui_parameters={"persistAuthorization": True},
     lifespan=lifespan,
 )
 
 register_exception_handlers(app)
-app.include_router(api_router, prefix="/api/v1")
+app.include_router(
+    api_router,
+    prefix="/api/v1",
+    responses={
+        401: {
+            "description": "Missing or invalid Bearer access token.",
+            "headers": {
+                "WWW-Authenticate": {
+                    "description": "Authentication scheme challenge.",
+                    "schema": {"type": "string"},
+                }
+            },
+        },
+        403: {"description": "The current user lacks permission for this resource."},
+        404: {"description": "The requested resource was not found."},
+        409: {"description": "The request conflicts with existing data or state."},
+        422: {"description": "Request validation failed."},
+    },
+)
 
 
 @app.get("/health", tags=["System"])

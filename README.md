@@ -1,6 +1,6 @@
 # TaskHub
 
-Task management API for the FastAPI learning module. Day 1 covers layered architecture, Pydantic v2 schemas, dependency injection, and in-memory Task CRUD.
+Task management API built with FastAPI, SQLAlchemy async, MySQL, and Redis.
 
 ## Setup
 
@@ -19,6 +19,20 @@ uvicorn app.main:app --reload
 
 - Swagger UI: http://127.0.0.1:8000/docs
 - Health: `GET /health`
+
+Protected endpoints use the Bearer access token. In Swagger UI, click **Authorize** and enter the access token returned by login.
+
+## Run the full stack with Docker
+
+Copy `.env.example` to `.env`, set a private `SECRET_KEY` and database passwords, then run:
+
+```bash
+docker compose up --build
+```
+
+The app waits for MySQL and Redis health checks, runs Alembic migrations, and serves on `http://127.0.0.1:8000`. Set `APP_PORT` to change the host port. Persistent Docker volumes hold MySQL and Redis data.
+
+To stop the services, run `docker compose down`. Add `-v` only when you intend to remove the persisted database and cache data.
 
 ## Day 1 endpoints
 
@@ -44,3 +58,13 @@ Required fields such as `title`, `status`, and `priority` reject JSON `null` on 
 ## Day 7 task search, filtering, pagination, and cache
 
 The project task list supports repeated `status` and `priority` filters, `assignee_id`, pagination with `page` and `limit`, and case-insensitive search with `q` across task titles and descriptions. Filtered pages are cached in Redis using `REDIS_URL` and `TASK_CACHE_TTL_SECONDS`; task and label changes invalidate the affected project's cached pages. If Redis is unavailable, requests continue against the database without caching.
+
+## Day 8 background notifications and API docs
+
+When a task is assigned or reassigned, FastAPI schedules creation of an in-app notification after sending the task response. The notification is persisted in MySQL and belongs to its recipient.
+
+- `GET /api/v1/notifications/me` lists the signed-in user's notifications with pagination.
+- `PATCH /api/v1/notifications/{notification_id}/read` marks one of the signed-in user's notifications as read.
+- Swagger UI is available at `/docs`; OpenAPI JSON is available at `/api/v1/openapi.json`.
+
+The Docker setup runs the API, MySQL 8.4, and Redis 7. Alembic migrations run when the API container starts.

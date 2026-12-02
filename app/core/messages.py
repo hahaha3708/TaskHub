@@ -52,6 +52,9 @@ COMMENT_EDIT_FORBIDDEN = (
     "only the comment author, workspace owner, or admin can modify this comment"
 )
 
+# --- Notifications
+NOTIFICATION_NOT_FOUND = "notification not found"
+
 # --- Generic
 NOT_FOUND = "resource not found"
 FORBIDDEN = "you do not have permission to perform this action"

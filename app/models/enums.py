@@ -34,3 +34,7 @@ class TaskPriority(StrEnum):
     MEDIUM = "MEDIUM"
     HIGH = "HIGH"
     URGENT = "URGENT"
+
+
+class NotificationType(StrEnum):
+    TASK_ASSIGNED = "TASK_ASSIGNED"

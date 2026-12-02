@@ -1,6 +1,6 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Query, status
+from fastapi import APIRouter, BackgroundTasks, Query, status
 
 from app.core.constants import TITLE_MAX_LENGTH
 from app.dependencies import (
@@ -20,6 +20,7 @@ from app.schemas.task import (
     TaskResponse,
     TaskUpdate,
 )
+from app.services.notification import create_task_assignment_notification
 
 router = APIRouter()
 
@@ -34,14 +35,23 @@ async def create_task(
     current_user: CurrentUser,
     payload: TaskCreate,
     service: TaskServiceDep,
+    background_tasks: BackgroundTasks,
 ) -> Task:
     project_ctx.check_can_write()
-    return await service.create_task(
+    task = await service.create_task(
         project_id=project_ctx.project.id,
         workspace_id=project_ctx.workspace.id,
         created_by=current_user.id,
         payload=payload,
     )
+    if task.assignee_id is not None:
+        background_tasks.add_task(
+            create_task_assignment_notification,
+            recipient_id=task.assignee_id,
+            task_id=task.id,
+            task_title=task.title,
+        )
+    return task
 
 
 @router.get(
@@ -82,13 +92,26 @@ async def update_task(
     task_ctx: TaskContextDep,
     payload: TaskUpdate,
     service: TaskServiceDep,
+    background_tasks: BackgroundTasks,
 ) -> Task:
     task_ctx.check_can_write()
-    return await service.update_task(
+    previous_assignee_id = task_ctx.task.assignee_id
+    updated_task = await service.update_task(
         task=task_ctx.task,
         workspace_id=task_ctx.workspace.id,
         payload=payload,
     )
+    if (
+        updated_task.assignee_id is not None
+        and updated_task.assignee_id != previous_assignee_id
+    ):
+        background_tasks.add_task(
+            create_task_assignment_notification,
+            recipient_id=updated_task.assignee_id,
+            task_id=updated_task.id,
+            task_title=updated_task.title,
+        )
+    return updated_task
 
 
 @router.delete("/tasks/{task_id}", status_code=status.HTTP_204_NO_CONTENT)
